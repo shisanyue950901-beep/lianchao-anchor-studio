@@ -1826,7 +1826,7 @@
     // =========================================================================
     // 在飞书多维表格「自动化 → 当收到 Webhook 请求时」创建流程，把生成的 Webhook 地址粘贴到这里。
     // 留空时不上报，所有数据只保存在学员本机浏览器。
-    const LEAD_WEBHOOK_URL = '';
+    const LEAD_WEBHOOK_URL = 'https://saasuniversity.feishu.cn/base/automation/webhook/event/DJTza83QVw9jFahUGI1cZ5Xdndc';
 
     // ===== 结果页「加老师微信领解析」转化入口 =====
     // 填上带班老师微信号即生效；留空则不显示该入口。二维码图片（可选）放到仓库后填相对路径，如 'img/teacher-qr.png'
@@ -1885,14 +1885,17 @@
         page: location.href,
         ...extra
       };
+      // 飞书 Webhook 不返回 CORS 头：用 text/plain + no-cors 简单请求，免预检，请求可送达
+      const body = JSON.stringify(payload);
       try {
         fetch(LEAD_WEBHOOK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body,
           keepalive: true
         }).catch(() => {
-          try { navigator.sendBeacon(LEAD_WEBHOOK_URL, new Blob([JSON.stringify(payload)], { type: 'text/plain' })); } catch (e) {}
+          try { navigator.sendBeacon(LEAD_WEBHOOK_URL, new Blob([body], { type: 'text/plain;charset=UTF-8' })); } catch (e) {}
         });
       } catch (e) {}
     }
